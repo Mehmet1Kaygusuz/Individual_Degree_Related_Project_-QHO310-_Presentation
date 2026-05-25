@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QHO310 AE2 — Mehmet Kaygusuz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --glass: rgba(255,255,255,0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+        body { font-family: 'Inter', sans-serif; background: var(--primary); color: #fff; overflow-x: hidden; }
+
+        .slide {
+            width: 100vw; min-height: 100vh; scroll-snap-align: start;
+            display: flex; align-items: center; justify-content: center;
+            padding: 60px 20px; position: relative; overflow: hidden;
+        }
+        .slide-content { max-width: 1100px; width: 100%; position: relative; z-index: 2; }
+
+        .bg-gradient { position: absolute; inset: 0; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%); z-index: 0; }
+        .bg-pattern { position: absolute; inset: 0; background-image: radial-gradient(circle at 20% 50%, rgba(233,69,96,0.08) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(15,52,96,0.3) 0%, transparent 50%); z-index: 1; }
+
+        .nav-dots { position: fixed; right: 25px; top: 50%; transform: translateY(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 12px; }
+        .nav-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent; }
+        .nav-dot:hover, .nav-dot.active { background: var(--highlight); transform: scale(1.3); border-color: rgba(255,255,255,0.5); }
+        .slide-counter { position: fixed; bottom: 25px; right: 25px; z-index: 1000; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; backdrop-filter: blur(10px); }
+        .keyboard-hint { position: fixed; bottom: 25px; left: 25px; z-index: 1000; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; font-size: 12px; color: rgba(255,255,255,0.6); backdrop-filter: blur(10px); }
+
+        h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 800; line-height: 1.1; margin-bottom: 20px; background: linear-gradient(135deg, #fff 0%, var(--highlight) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        h2 { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 700; margin-bottom: 30px; position: relative; display: inline-block; }
+        h2::after { content: ''; position: absolute; bottom: -10px; left: 0; width: 60px; height: 4px; background: var(--highlight); border-radius: 2px; }
+        h3 { font-size: 1.5rem; font-weight: 600; margin-bottom: 15px; }
+        p { font-size: 1.1rem; line-height: 1.7; color: rgba(255,255,255,0.85); margin-bottom: 15px; }
+        .subtitle { font-size: 1.3rem; color: rgba(255,255,255,0.7); font-weight: 300; margin-bottom: 40px; }
+
+        .card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 30px; transition: all 0.3s ease; }
+        .card:hover { transform: translateY(-5px); border-color: rgba(233,69,96,0.3); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+
+        .badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 15px; }
+        .badge-primary { background: var(--highlight); color: white; }
+        .badge-success { background: var(--success); color: white; }
+        .badge-accent { background: var(--accent); color: white; }
+
+        .stat-box { text-align: center; padding: 30px; }
+        .stat-number { font-size: clamp(3rem, 6vw, 5rem); font-weight: 900; color: var(--highlight); line-height: 1; margin-bottom: 10px; }
+        .stat-label { font-size: 1rem; color: rgba(255,255,255,0.7); }
+
+        .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; }
+        .comparison-box { padding: 30px; border-radius: 20px; position: relative; }
+        .comparison-box.bad { background: linear-gradient(135deg, rgba(231,76,60,0.15), rgba(231,76,60,0.05)); border: 1px solid rgba(231,76,60,0.3); }
+        .comparison-box.good { background: linear-gradient(135deg, rgba(46,204,113,0.15), rgba(46,204,113,0.05)); border: 1px solid rgba(46,204,113,0.3); }
+        .comparison-box h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .comparison-box ul { list-style: none; }
+        .comparison-box li { padding: 10px 0; display: flex; align-items: center; gap: 12px; font-size: 1.05rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .comparison-box li:last-child { border-bottom: none; }
+        .icon { font-size: 1.3rem; }
+
+        .feature-table { width: 100%; border-collapse: collapse; margin-top: 30px; background: var(--glass); backdrop-filter: blur(20px); border-radius: 16px; overflow: hidden; }
+        .feature-table th, .feature-table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .feature-table th { background: rgba(233,69,96,0.2); font-weight: 600; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .feature-table tr:last-child td { border-bottom: none; }
+        .feature-table tr:hover { background: rgba(255,255,255,0.03); }
+        .check { color: var(--success); font-weight: bold; }
+        .cross { color: var(--danger); font-weight: bold; }
+        .partial { color: var(--warning); font-weight: bold; }
+
+        .timeline { position: relative; padding-left: 40px; }
+        .timeline::before { content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, var(--highlight), var(--accent)); border-radius: 3px; }
+        .timeline-item { position: relative; padding: 20px 0; padding-left: 30px; }
+        .timeline-item::before { content: ''; position: absolute; left: -33px; top: 28px; width: 14px; height: 14px; background: var(--highlight); border-radius: 50%; border: 3px solid var(--primary); }
+        .timeline-item h4 { font-size: 1.1rem; font-weight: 600; margin-bottom: 5px; }
+        .timeline-item span { font-size: 0.9rem; color: rgba(255,255,255,0.5); }
+
+        .gantt { display: grid; grid-template-columns: 180px 1fr; gap: 0; margin-top: 30px; background: var(--glass); backdrop-filter: blur(20px); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+        .gantt-header { display: contents; }
+        .gantt-header > div { padding: 12px 16px; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(233,69,96,0.2); }
+        .gantt-row { display: contents; }
+        .gantt-row > div { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; }
+        .gantt-row:last-child > div { border-bottom: none; }
+        .gantt-bar-container { position: relative; width: 100%; height: 24px; background: rgba(255,255,255,0.05); border-radius: 12px; overflow: hidden; }
+
+        .visa-demo { background: var(--glass); backdrop-filter: blur(20px); border-radius: 24px; padding: 40px; border: 1px solid rgba(255,255,255,0.1); max-width: 600px; margin: 0 auto; }
+        .visa-score-circle { width: 180px; height: 180px; border-radius: 50%; background: conic-gradient(var(--success) 0% 78%, rgba(255,255,255,0.1) 78% 100%); display: flex; align-items: center; justify-content: center; margin: 0 auto 30px; position: relative; }
+        .visa-score-circle::before { content: ''; position: absolute; width: 150px; height: 150px; background: var(--primary); border-radius: 50%; }
+        .visa-score-text { position: relative; z-index: 1; text-align: center; }
+        .visa-score-number { font-size: 3.5rem; font-weight: 900; color: var(--success); line-height: 1; }
+        .visa-score-label { font-size: 0.9rem; color: rgba(255,255,255,0.6); }
+        .checklist { list-style: none; margin-top: 20px; }
+        .checklist li { padding: 12px 0; display: flex; align-items: center; gap: 12px; font-size: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .checklist li:last-child { border-bottom: none; }
+        .status-ok { color: var(--success); }
+        .status-warn { color: var(--warning); }
+        .status-no { color: var(--danger); }
+
+        .rec-card { background: var(--glass); backdrop-filter: blur(20px); border-radius: 20px; padding: 25px; border: 1px solid rgba(255,255,255,0.1); position: relative; overflow: hidden; transition: all 0.3s ease; }
+        .rec-card:hover { transform: translateY(-5px); border-color: rgba(233,69,96,0.3); }
+        .rec-card.best::before { content: 'BEST MATCH'; position: absolute; top: 15px; right: -35px; background: var(--highlight); color: white; padding: 4px 40px; font-size: 0.7rem; font-weight: 700; transform: rotate(45deg); }
+        .match-score { font-size: 2.5rem; font-weight: 900; color: var(--highlight); line-height: 1; }
+        .match-label { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-bottom: 15px; }
+
+        .fade-in { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+
+        .progress-container { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: rgba(255,255,255,0.1); z-index: 1000; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--highlight), #ff6b8a); width: 0%; transition: width 0.3s ease; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--primary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--highlight); }
+
+        @media (max-width: 768px) {
+            .comparison { grid-template-columns: 1fr; }
+            .nav-dots { right: 15px; }
+            .slide { padding: 40px 15px; }
+            .gantt { grid-template-columns: 120px 1fr; font-size: 0.85rem; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="nav-dots" id="navDots"></div>
+    <div class="slide-counter" id="slideCounter">1 / 13</div>
+    <div class="keyboard-hint">↑↓ veya Page Up/Down ile gez</div>
+
+    <section class="slide" id="slide-1">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content" style="text-align: center;">
+            <div class="fade-in">
+                <span class="badge badge-primary">QHO310 · AE2 Presentation</span>
+                <h1>An Automated Guidance System<br>for Turkish Students Seeking<br>English Language Education in the UK</h1>
+                <p class="subtitle" style="max-width: 700px; margin: 0 auto 50px;">
+                    Designing a free, AI-driven web platform that eliminates agency bias and simplifies the entire journey — from visa to accommodation.
+                </p>
+            </div>
+            <div class="grid-3 fade-in delay-2" style="margin-top: 50px;">
+                <div class="stat-box card">
+                    <div class="stat-number" data-target="76807">0</div>
+                    <div class="stat-label">Turkish Student Weeks<br>in UK (2024, +33% YoY)</div>
+                </div>
+                <div class="stat-box card">
+                    <div class="stat-number" style="font-size: 2.5rem; color: var(--highlight);">£0</div>
+                    <div class="stat-label">Platform Cost<br>to Students</div>
+                </div>
+                <div class="stat-box card">
+                    <div class="stat-number" style="font-size: 2.5rem; color: var(--success);">1</div>
+                    <div class="stat-label">Single Platform<br>for Everything</div>
+                </div>
+            </div>
+            <div class="fade-in delay-3" style="margin-top: 40px;">
+                <p style="font-size: 0.95rem; color: rgba(255,255,255,0.5);">
+                    <strong>Mehmet Kaygusuz</strong> · Student ID: 20133703 · June 2026
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-2">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in">
+                <span class="badge badge-accent">The Problem</span>
+                <h2>Fragmented, Expensive & Biased</h2>
+            </div>
+            <div class="comparison fade-in delay-1">
+                <div class="comparison-box bad">
+                    <h3><span class="icon">❌</span> Today</h3>
+                    <ul>
+                        <li><span class="icon">🌐</span> 5+ different websites</li>
+                        <li><span class="icon">💰</span> Agency fees £500–£2,000</li>
+                        <li><span class="icon">🤷</span> Commission-based advice</li>
+                        <li><span class="icon">📋</span> Visa rules unclear</li>
+                        <li><span class="icon">🏠</span> Accommodation separate</li>
+                    </ul>
+                </div>
+                <div class="comparison-box good">
+                    <h3><span class="icon">✓</span> Our Platform</h3>
+                    <ul>
+                        <li><span class="icon">🎯</span> One platform, all in one</li>
+                        <li><span class="icon">🆓</span> Free to use</li>
+                        <li><span class="icon">🤖</span> AI-driven, unbiased</li>
+                        <li><span class="icon">📊</span> Visa score & guidance</li>
+                        <li><span class="icon">🏘️</span> Accommodation included</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-3">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in">
+                <span class="badge badge-primary">Aims & Objectives</span>
+                <h2>What We Set Out to Achieve</h2>
+                <p class="subtitle">Design an automated web-based system helping Turkish students make personalised UK language education decisions.</p>
+            </div>
+            <div class="grid-2 fade-in delay-1">
+                <div class="card">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                        <div style="width: 50px; height: 50px; background: var(--highlight); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800;">O1</div>
+                        <h3 style="margin: 0;">Analyse Challenges</h3>
+                    </div>
+                    <p>Identify key barriers Turkish students face: visa complexity, exchange rate volatility, and fragmented information sources.</p>
+                </div>
+                <div class="card">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                        <div style="width: 50px; height: 50px; background: var(--highlight); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800;">O2</div>
+                        <h3 style="margin: 0;">Evaluate Platforms</h3>
+                    </div>
+                    <p>Review existing platforms (Coursefinders, EF, British Council) and identify critical functional gaps in the market.</p>
+                </div>
+                <div class="card">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                        <div style="width: 50px; height: 50px; background: var(--highlight); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800;">O3</div>
+                        <h3 style="margin: 0;">Define Requirements</h3>
+                    </div>
+                    <p>Specify system needs: user profiling, intelligent recommendations, visa guidance, and integrated budget tools.</p>
+                </div>
+                <div class="card">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                        <div style="width: 50px; height: 50px; background: var(--highlight); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800;">O4</div>
+                        <h3 style="margin: 0;">Justify Methodology</h3>
+                    </div>
+                    <p>Select and justify development methodology and produce a realistic 18-month project plan with clear milestones.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-4">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in">
+                <span class="badge badge-accent">Research & Implementation</span>
+                <h2>How We Built It</h2>
+            </div>
+            <div class="grid-2 fade-in delay-1">
+                <div>
+                    <h3 style="margin-bottom: 20px; color: var(--highlight);">🔍 Research Methods</h3>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <h4>Primary — Survey</h4>
+                            <span>30–50 Turkish students | Online questionnaire | Budget, city, decision challenges</span>
+                        </div>
+                        <div class="timeline-item">
+                            <h4>Primary — Interviews</h4>
+                            <span>10 semi-structured | Qualitative user insights | Unmet needs & expectations</span>
+                        </div>
+                        <div class="timeline-item">
+                            <h4>Secondary — Platform Review</h4>
+                            <span>Coursefinders · EF · British Council | Feature gap analysis</span>
+                        </div>
+                        <div class="timeline-item">
+                            <h4>Secondary — Literature</h4>
+                            <span>Google Scholar & IEEE Xplore | Recommender systems · ELT market</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 20px; color: var(--highlight);">🛠 Tools & Technologies</h3>
+                    <div class="grid-2" style="gap: 15px;">
+                        <div class="card" style="padding: 20px;">
+                            <div style="font-size: 1.5rem; margin-bottom: 8px;">🌐</div>
+                            <strong>HTML · CSS · JS</strong>
+                            <p style="font-size: 0.9rem; margin: 5px 0 0;">Core platform development</p>
+                        </div>
+                        <div class="card" style="padding: 20px;">
+                            <div style="font-size: 1.5rem; margin-bottom: 8px;">🎨</div>
+                            <strong>Figma</strong>
+                            <p style="font-size: 0.9rem; margin: 5px 0 0;">UI/UX wireframing</p>
+                        </div>
+                        <div class="card" style="padding: 20px;">
+                            <div style="font-size: 1.5rem; margin-bottom: 8px;">📋</div>
+                            <strong>Trello</strong>
+                            <p style="font-size: 0.9rem; margin: 5px 0 0;">Agile sprint management</p>
+                        </div>
+                        <div class="card" style="padding: 20px;">
+                            <div style="font-size: 1.5rem; margin-bottom: 8px;">📊</div>
+                            <strong>Google Forms</strong>
+                            <p style="font-size: 0.9rem; margin: 5px 0 0;">Survey distribution</p>
+                        </div>
+                    </div>
+                    <div class="card fade-in delay-2" style="margin-top: 20px; border-left: 4px solid var(--warning);">
+                        <h3 style="color: var(--warning); margin-bottom: 10px;">⚠ Issues Encountered</h3>
+                        <ul style="list-style: none; font-size: 0.95rem; color: rgba(255,255,255,0.8);">
+                            <li style="padding: 6px 0;">• Visa rule changes — content must stay current</li>
+                            <li style="padding: 6px 0;">• Survey sample size may not represent all backgrounds</li>
+                            <li style="padding: 6px 0;">• Real-time data feeds needed for accuracy</li>
+                            <li style="padding: 6px 0;">• Multi-module integration is technically complex</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-5">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in" style="text-align: center; margin-bottom: 40px;">
+                <span class="badge badge-primary">Feature 1</span>
+                <h2>Visa Score Calculator</h2>
+                <p class="subtitle">Know your chances before you apply</p>
+            </div>
+            <div class="fade-in delay-1">
+                <div class="visa-demo">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                        <div>
+                            <h3 style="font-size: 1rem; color: rgba(255,255,255,0.6); margin-bottom: 15px;">🛂 Visa Eligibility Check</h3>
+                            <div style="font-size: 0.95rem; line-height: 2; color: rgba(255,255,255,0.8);">
+                                <div><strong>Name:</strong> Ali Yilmaz</div>
+                                <div><strong>Budget:</strong> £9,000</div>
+                                <div><strong>Duration:</strong> 12 weeks</div>
+                                <div><strong>English Level:</strong> B1</div>
+                                <div><strong>Employment:</strong> Recent Graduate</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <div class="visa-score-circle">
+                                <div class="visa-score-text">
+                                    <div class="visa-score-number">78</div>
+                                    <div class="visa-score-label">/ 100</div>
+                                </div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.2rem; font-weight: 700; color: var(--success);">✓ LIKELY APPROVED</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                        <h3 style="font-size: 1rem; margin-bottom: 15px;">Document Checklist:</h3>
+                        <ul class="checklist">
+                            <li><span class="status-ok">✅</span> Passport valid</li>
+                            <li><span class="status-ok">✅</span> Bank statement (28d)</li>
+                            <li><span class="status-ok">✅</span> Acceptance letter</li>
+                            <li><span class="status-warn">⚠️</span> Proof of ties to Turkey</li>
+                            <li><span class="status-no">❌</span> Statement of Purpose</li>
+                        </ul>
+                        <div style="margin-top: 20px; padding: 15px; background: rgba(233,69,96,0.15); border-radius: 12px; text-align: center;">
+                            <strong style="color: var(--highlight);">👉 Fix 2 issues → Score jumps to 94</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-6">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in" style="text-align: center; margin-bottom: 30px;">
+                <span class="badge badge-primary">Feature 2</span>
+                <h2>Personalised Recommendations</h2>
+                <p class="subtitle">Tailored to your profile, not commissions</p>
+            </div>
+            <div class="fade-in delay-1" style="background: var(--glass); backdrop-filter: blur(20px); border-radius: 16px; padding: 20px 25px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1); text-align: center;">
+                <span style="color: rgba(255,255,255,0.8); font-size: 0.95rem;">
+                    👤 <strong>Ali Yilmaz</strong> &nbsp;|&nbsp; Budget: <strong>£9,000</strong> &nbsp;|&nbsp; Duration: <strong>12 weeks</strong> &nbsp;|&nbsp; Goal: <strong>IELTS Preparation</strong> &nbsp;|&nbsp; Level: <strong>B1</strong>
+                </span>
+            </div>
+            <div style="text-align: center; margin-bottom: 25px;" class="fade-in delay-1">
+                <span class="badge badge-success">🎯 Sorted by match score, not commission</span>
+            </div>
+            <div class="grid-3 fade-in delay-2">
+                <div class="rec-card best">
+                    <div class="match-score">94</div>
+                    <div class="match-label">MATCH SCORE</div>
+                    <h3 style="margin: 15px 0 8px;">Manchester Academy of English</h3>
+                    <p style="color: rgba(255,255,255,0.6); margin-bottom: 15px;">📍 Manchester</p>
+                    <div style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.1);"><span>Course:</span><strong>£3,000</strong></div>
+                    <div style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.1);"><span>Stay:</span><strong>£2,400</strong></div>
+                    <div style="display: flex; justify-content: space-between; padding: 15px 0 0; margin-top: 10px; border-top: 2px solid var(--highlight);"><span><strong>Total est.</strong></span><strong style="color: var(--highlight); font-size: 1.2rem;">£7,200</strong></div>
+                </div>
+                <div class="rec-card">
+                    <div class="match-score" style="color: #3498db;">87</div>
+                    <div class="match-label">MATCH SCORE</div>
+                    <h3 style="margin: 15px 0 8px;">ABC Language School</h3>
+                    <p style="color: rgba(255,255,255,0.6); margin-bottom: 15px;">📍 Birmingham</p>
+                    <div style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.1);"><span>Course:</span><strong>£2,600</strong></div>
+                    <div style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.1);"><span>Stay:</span><strong>£2,000</strong></div>
+                    <div style="display: flex; justify-content: space-between; padding: 15px 0 0; margin-top: 10px; border-top: 2px solid #3498db;"><span><strong>Total est.</strong></span><strong style="color: #3498db; font-size: 1.2rem;">£6,400</strong></div>
+                    <div style="margin-top: 10px; font-size: 0.85rem; color: #3498db; font-weight: 600;">💰 Budget Pick</div>
+                </div>
+                <div class="rec-card">
+                    <div class="match-score" style="color: #9b59b6;">81</div>
+                    <div class="match-label">MATCH SCORE</div>
+                    <h3 style="margin: 15px 0 8px;">Brighton English School</h3>
+                    <p style="color: rgba(255,255,255,0.6); margin-bottom: 15px;">📍 Brighton</p>
+                    <div style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.1);"><span>Course:</span><strong>£3,200</strong></div>
+                    <div style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.1);"><span>Stay:</span><strong>£2,800</strong></div>
+                    <div style="display: flex; justify-content: space-between; padding: 15px 0 0; margin-top: 10px; border-top: 2px solid #9b59b6;"><span><strong>Total est.</strong></span><strong style="color: #9b59b6; font-size: 1.2rem;">£7,800</strong></div>
+                    <div style="margin-top: 10px; font-size: 0.85rem; color: #9b59b6; font-weight: 600;">🎉 Social Life</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-7">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in" style="text-align: center; margin-bottom: 40px;">
+                <span class="badge badge-primary">Feature 3</span>
+                <h2>Budget Planner</h2>
+                <p class="subtitle">See exactly where every pound goes</p>
+            </div>
+            <div class="grid-2 fade-in delay-1">
+                <div class="card" style="padding: 35px;">
+                    <h3 style="margin-bottom: 25px;">📊 Budget Breakdown — Manchester, 12 weeks</h3>
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;"><span>Course fees</span><strong>£3,000</strong></div>
+                        <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;"><div style="width: 42%; height: 100%; background: var(--highlight); border-radius: 4px;"></div></div>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;"><span>Accommodation</span><strong>£2,400</strong></div>
+                        <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;"><div style="width: 33%; height: 100%; background: #3498db; border-radius: 4px;"></div></div>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;"><span>Living costs</span><strong>£1,200</strong></div>
+                        <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;"><div style="width: 17%; height: 100%; background: #9b59b6; border-radius: 4px;"></div></div>
+                    </div>
+                    <div style="margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;"><span>Visa & travel</span><strong>£600</strong></div>
+                        <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;"><div style="width: 8%; height: 100%; background: #f39c12; border-radius: 4px;"></div></div>
+                    </div>
+                    <div style="padding-top: 20px; border-top: 2px solid rgba(255,255,255,0.2); display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 1.1rem;"><strong>TOTAL ESTIMATED COST:</strong></span>
+                        <span style="font-size: 1.8rem; font-weight: 900; color: var(--highlight);">£7,200</span>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="card" style="padding: 30px; text-align: center; border-left: 4px solid var(--danger);">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">🏢</div>
+                        <h3 style="margin-bottom: 10px;">Agency Route</h3>
+                        <div style="font-size: 2.5rem; font-weight: 900; color: var(--danger);">£1,500</div>
+                        <p style="color: rgba(255,255,255,0.6); margin-top: 5px;">Just the agency fee</p>
+                    </div>
+                    <div class="card" style="padding: 30px; text-align: center; border-left: 4px solid var(--success);">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">🚀</div>
+                        <h3 style="margin-bottom: 10px;">Our Platform</h3>
+                        <div style="font-size: 2.5rem; font-weight: 900; color: var(--success);">£0</div>
+                        <p style="color: rgba(255,255,255,0.6); margin-top: 5px;">Completely free</p>
+                    </div>
+                    <div class="card" style="padding: 20px; text-align: center; background: linear-gradient(135deg, rgba(46,204,113,0.15), rgba(46,204,113,0.05)); border: 1px solid rgba(46,204,113,0.3);">
+                        <strong style="color: var(--success); font-size: 1.1rem;">💡 You save £1,500 — and get better recommendations</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-8">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in" style="text-align: center;">
+                <span class="badge badge-primary">Competitive Analysis</span>
+                <h2>Why We're Different</h2>
+                <p class="subtitle">Every existing platform has at least 3 features missing. We have all 6.</p>
+            </div>
+            <div class="fade-in delay-1" style="overflow-x: auto;">
+                <table class="feature-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Coursefinders</th>
+                            <th>EF Education</th>
+                            <th>British Council</th>
+                            <th style="background: rgba(233,69,96,0.3);">Our Platform</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>AI Personalisation</strong></td>
+                            <td class="cross">✗</td>
+                            <td class="cross">✗</td>
+                            <td class="cross">✗</td>
+                            <td class="check" style="background: rgba(46,204,113,0.1);">✓</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Visa Score & Guidance</strong></td>
+                            <td class="cross">✗</td>
+                            <td class="cross">✗</td>
+                            <td class="cross">✗</td>
+                            <td class="check" style="background: rgba(46,204,113,0.1);">✓</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Budget Planner</strong></td>
+                            <td class="cross">✗</td>
+                            <td class="cross">✗</td>
+                            <td class="cross">✗</td>
+                            <td class="check" style="background: rgba(46,204,113,0.1);">✓</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Accommodation Search</strong></td>
+                            <td class="cross">✗</td>
+                            <td class="partial">Partial</td>
+                            <td class="cross">✗</td>
+                            <td class="check" style="background: rgba(46,204,113,0.1);">✓</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Turkey-Specific Support</strong></td>
+                            <td class="cross">✗</td>
+                            <td class="cross">✗</td>
+                            <td class="cross">✗</td>
+                            <td class="check" style="background: rgba(46,204,113,0.1);">✓</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Free to Use</strong></td>
+                            <td class="check">✓</td>
+                            <td class="cross">✗</td>
+                            <td class="check">✓</td>
+                            <td class="check" style="background: rgba(46,204,113,0.1);">✓</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="fade-in delay-2" style="margin-top: 30px; text-align: center;">
+                <div style="display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+                    <span class="badge badge-success">✓ AI Personalisation</span>
+                    <span class="badge badge-success">✓ Visa Score & Guidance</span>
+                    <span class="badge badge-success">✓ Budget Planner</span>
+                    <span class="badge badge-success">✓ Accommodation Search</span>
+                    <span class="badge badge-success">✓ Turkey-Specific Support</span>
+                    <span class="badge badge-success">✓ Free to Use</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-9">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in" style="text-align: center; margin-bottom: 40px;">
+                <span class="badge badge-accent">Project Management</span>
+                <h2>Agile vs Waterfall</h2>
+                <p class="subtitle">Why flexibility is essential for this project</p>
+            </div>
+            <div class="comparison fade-in delay-1">
+                <div class="comparison-box bad">
+                    <h3><span class="icon">❌</span> Waterfall</h3>
+                    <div style="display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap;">
+                        <div style="background: rgba(231,76,60,0.2); padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;">Requirements</div>
+                        <div style="color: rgba(255,255,255,0.3);">→</div>
+                        <div style="background: rgba(231,76,60,0.2); padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;">Design</div>
+                        <div style="color: rgba(255,255,255,0.3);">→</div>
+                        <div style="background: rgba(231,76,60,0.2); padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;">Build</div>
+                        <div style="color: rgba(255,255,255,0.3);">→</div>
+                        <div style="background: rgba(231,76,60,0.2); padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;">Test</div>
+                        <div style="color: rgba(255,255,255,0.3);">→</div>
+                        <div style="background: rgba(231,76,60,0.2); padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;">Deploy</div>
+                    </div>
+                    <p style="color: var(--danger); font-weight: 600;">Fixed — No going back</p>
+                    <p style="font-size: 0.95rem;">Once a phase is complete, you cannot return. Visa rule changes would break the entire plan.</p>
+                </div>
+                <div class="comparison-box good">
+                    <h3><span class="icon">✓</span> Agile — Selected</h3>
+                    <div style="display: flex; gap: 10px; margin: 20px 0; align-items: center; flex-wrap: wrap;">
+                        <div style="background: rgba(46,204,113,0.2); padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;">Plan</div>
+                        <div style="color: var(--success); font-size: 1.2rem;">↻</div>
+                        <div style="background: rgba(46,204,113,0.2); padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;">Build</div>
+                        <div style="color: var(--success); font-size: 1.2rem;">↻</div>
+                        <div style="background: rgba(46,204,113,0.2); padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;">Test</div>
+                        <div style="color: var(--success); font-size: 1.2rem;">↻</div>
+                        <div style="background: rgba(46,204,113,0.2); padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;">Review</div>
+                        <div style="color: var(--success); font-size: 1.2rem;">↻</div>
+                    </div>
+                    <p style="color: var(--success); font-weight: 600;">Flexible — User feedback every sprint</p>
+                    <p style="font-size: 0.95rem;">Each module (profiling → visa → budget) built and tested independently. Feedback drives iteration.</p>
+                </div>
+            </div>
+            <div class="fade-in delay-2 card" style="margin-top: 30px; border-left: 4px solid var(--success);">
+                <h3 style="color: var(--success); margin-bottom: 10px;">Why Agile?</h3>
+                <p>Visa rules change. User needs evolve. Each module (profiling → visa → budget) is built and tested independently. After each sprint, feedback is gathered and the plan is adjusted. That flexibility is essential for a system like this.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-10">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in" style="text-align: center; margin-bottom: 30px;">
+                <span class="badge badge-primary">Timeline</span>
+                <h2>18-Month Project Plan</h2>
+                <p class="subtitle">Sep 2026 — Feb 2028</p>
+            </div>
+            <div class="fade-in delay-1">
+                <div class="gantt">
+                    <div class="gantt-header">
+                        <div>Phase</div>
+                        <div style="display: grid; grid-template-columns: repeat(18, 1fr); gap: 2px; text-align: center; font-size: 0.7rem;">
+                            <div>Sep</div><div>Oct</div><div>Nov</div><div>Dec</div>
+                            <div>Jan</div><div>Feb</div><div>Mar</div><div>Apr</div>
+                            <div>May</div><div>Jun</div><div>Jul</div><div>Aug</div>
+                            <div>Sep</div><div>Oct</div><div>Nov</div><div>Dec</div>
+                            <div>Jan</div><div>Feb</div>
+                        </div>
+                    </div>
+                    <div class="gantt-row">
+                        <div><strong>1 · Research & Planning</strong></div>
+                        <div><div class="gantt-bar-container"><div style="position: absolute; top: 0; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #e94560, #ff6b8a); left: 0%; width: 11%;"></div></div></div>
+                    </div>
+                    <div class="gantt-row">
+                        <div><strong>2 · UI/UX Design</strong></div>
+                        <div><div class="gantt-bar-container"><div style="position: absolute; top: 0; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #e94560, #ff6b8a); left: 5.5%; width: 11%;"></div></div></div>
+                    </div>
+                    <div class="gantt-row">
+                        <div><strong>3 · Frontend Dev</strong></div>
+                        <div><div class="gantt-bar-container"><div style="position: absolute; top: 0; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #e94560, #ff6b8a); left: 11%; width: 22%;"></div></div></div>
+                    </div>
+                    <div class="gantt-row">
+                        <div><strong>4 · Backend Dev</strong></div>
+                        <div><div class="gantt-bar-container"><div style="position: absolute; top: 0; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #e94560, #ff6b8a); left: 22%; width: 22%;"></div></div></div>
+                    </div>
+                    <div class="gantt-row">
+                        <div><strong>5 · AI & Recommendation</strong></div>
+                        <div><div class="gantt-bar-container"><div style="position: absolute; top: 0; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #e94560, #ff6b8a); left: 38%; width: 22%;"></div></div></div>
+                    </div>
+                    <div class="gantt-row">
+                        <div><strong>6 · Testing & Debugging</strong></div>
+                        <div><div class="gantt-bar-container"><div style="position: absolute; top: 0; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #e94560, #ff6b8a); left: 55%; width: 22%;"></div></div></div>
+                    </div>
+                    <div class="gantt-row">
+                        <div><strong>7 · Deploy & Launch</strong></div>
+                        <div><div class="gantt-bar-container"><div style="position: absolute; top: 0; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #e94560, #ff6b8a); left: 77%; width: 11%;"></div></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-4 fade-in delay-2" style="margin-top: 30px;">
+                <div class="card" style="text-align: center; padding: 20px;">
+                    <div style="font-size: 1.8rem; font-weight: 900; color: var(--highlight);">Sep 2026</div>
+                    <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6); margin-top: 5px;">Start</div>
+                </div>
+                <div class="card" style="text-align: center; padding: 20px;">
+                    <div style="font-size: 1.8rem; font-weight: 900; color: var(--highlight);">7 Phases</div>
+                    <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6); margin-top: 5px;">Sequential + Overlap</div>
+                </div>
+                <div class="card" style="text-align: center; padding: 20px;">
+                    <div style="font-size: 1.8rem; font-weight: 900; color: var(--highlight);">18 Months</div>
+                    <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6); margin-top: 5px;">Total Duration</div>
+                </div>
+                <div class="card" style="text-align: center; padding: 20px;">
+                    <div style="font-size: 1.8rem; font-weight: 900; color: var(--highlight);">Feb 2028</div>
+                    <div style="font-size: 0.9rem; color: rgba(255,255,255,0.6); margin-top: 5px;">Launch</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-11">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in" style="text-align: center; margin-bottom: 40px;">
+                <span class="badge badge-accent">Evaluation</span>
+                <h2>Measuring Success</h2>
+            </div>
+            <div class="fade-in delay-1 card" style="max-width: 800px; margin: 0 auto 40px; text-align: center; padding: 35px; border: 2px solid var(--highlight);">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🎯</div>
+                <h3 style="font-size: 1.3rem; margin-bottom: 15px;">Success Criteria</h3>
+                <p style="font-size: 1.15rem; line-height: 1.8;">
+                    <strong style="color: var(--highlight);">≥80%</strong> of <strong>20 test users</strong> must rate both <strong>recommendation accuracy</strong> and <strong>usability</strong> 
+                    <strong style="color: var(--highlight);">4+ / 5</strong> on a Likert scale.
+                </p>
+            </div>
+            <div class="grid-2 fade-in delay-2">
+                <div class="card" style="border-left: 4px solid var(--success);">
+                    <h3 style="color: var(--success); margin-bottom: 20px;">✓ Strengths</h3>
+                    <ul style="list-style: none;">
+                        <li style="padding: 10px 0; display: flex; align-items: flex-start; gap: 12px;">
+                            <span style="color: var(--success); font-size: 1.2rem;">✓</span>
+                            <span>One platform — no more 5 different websites</span>
+                        </li>
+                        <li style="padding: 10px 0; display: flex; align-items: flex-start; gap: 12px;">
+                            <span style="color: var(--success); font-size: 1.2rem;">✓</span>
+                            <span>AI-driven, zero commission bias</span>
+                        </li>
+                        <li style="padding: 10px 0; display: flex; align-items: flex-start; gap: 12px;">
+                            <span style="color: var(--success); font-size: 1.2rem;">✓</span>
+                            <span>Visa Score: know your chances before applying</span>
+                        </li>
+                        <li style="padding: 10px 0; display: flex; align-items: flex-start; gap: 12px;">
+                            <span style="color: var(--success); font-size: 1.2rem;">✓</span>
+                            <span>Designed specifically for Turkish students</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card" style="border-left: 4px solid var(--warning);">
+                    <h3 style="color: var(--warning); margin-bottom: 20px;">⚠ Limitations</h3>
+                    <ul style="list-style: none;">
+                        <li style="padding: 10px 0; display: flex; align-items: flex-start; gap: 12px;">
+                            <span style="color: var(--warning); font-size: 1.2rem;">⚠</span>
+                            <span>Visa rules change — content updates required</span>
+                        </li>
+                        <li style="padding: 10px 0; display: flex; align-items: flex-start; gap: 12px;">
+                            <span style="color: var(--warning); font-size: 1.2rem;">⚠</span>
+                            <span>Survey sample (n=30–50) may not be fully representative</span>
+                        </li>
+                        <li style="padding: 10px 0; display: flex; align-items: flex-start; gap: 12px;">
+                            <span style="color: var(--warning); font-size: 1.2rem;">⚠</span>
+                            <span>Algorithm bias risk if input data incomplete</span>
+                        </li>
+                        <li style="padding: 10px 0; display: flex; align-items: flex-start; gap: 12px;">
+                            <span style="color: var(--warning); font-size: 1.2rem;">⚠</span>
+                            <span>Scalability may need architecture upgrades</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-12">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content" style="text-align: center;">
+            <div class="fade-in">
+                <span class="badge badge-primary">Conclusions</span>
+                <h1 style="font-size: clamp(2rem, 4vw, 3.5rem);">Turkey is the UK's fastest-growing<br>language student market.</h1>
+                <p class="subtitle" style="max-width: 700px; margin: 0 auto 40px;">Yet no dedicated, transparent platform exists to guide those students through the process. This project directly addresses that gap.</p>
+            </div>
+            <div class="grid-3 fade-in delay-1" style="margin: 40px 0;">
+                <div class="stat-box card">
+                    <div class="stat-number" data-target="76807">0</div>
+                    <div class="stat-label">Student weeks<br>in UK (2024)</div>
+                </div>
+                <div class="stat-box card">
+                    <div class="stat-number" style="font-size: 2.5rem; color: var(--highlight);">£1.8bn</div>
+                    <div class="stat-label">UK ELT sector<br>economic value</div>
+                </div>
+                <div class="stat-box card">
+                    <div class="stat-number" style="font-size: 2.5rem; color: var(--success);">£0</div>
+                    <div class="stat-label">Our platform<br>cost to students</div>
+                </div>
+            </div>
+            <div class="fade-in delay-2 card" style="max-width: 800px; margin: 30px auto; padding: 30px; border: 1px solid rgba(233,69,96,0.3);">
+                <h3 style="color: var(--highlight); margin-bottom: 15px;">🔮 Further Work</h3>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;">
+                    <span class="badge badge-accent">Real-time data feeds</span>
+                    <span class="badge badge-accent">Mobile app</span>
+                    <span class="badge badge-accent">Expand beyond Turkey</span>
+                    <span class="badge badge-accent">ML model for smarter recommendations</span>
+                </div>
+            </div>
+            <div class="fade-in delay-3" style="margin-top: 40px;">
+                <h2 style="font-size: 2rem; margin-bottom: 15px;">Thank You</h2>
+                <p style="font-size: 1.2rem; color: rgba(255,255,255,0.6);">Questions welcome</p>
+                <p style="font-size: 0.95rem; color: rgba(255,255,255,0.4); margin-top: 20px;">
+                    <strong>Mehmet Kaygusuz</strong> · Student ID: 20133703 · QHO310 AE2 · June 2026
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-13">
+        <div class="bg-gradient"></div>
+        <div class="bg-pattern"></div>
+        <div class="slide-content">
+            <div class="fade-in">
+                <span class="badge badge-accent">References</span>
+                <h2>References</h2>
+            </div>
+            <div class="fade-in delay-1 card" style="max-width: 900px; margin: 0 auto;">
+                <div style="font-size: 0.9rem; line-height: 2; color: rgba(255,255,255,0.8);">
+                    <p style="margin-bottom: 12px;">A2FAIRS, 2025. <em>The Turkish student boom: English UK 2025 report highlight</em> [viewed 30 March 2026]. Available from: <a href="https://a2fairs.com/blog/the-turkish-student-boom-english-uk-2025-report-highlight" style="color: var(--highlight);" target="_blank">a2fairs.com</a></p>
+                    <p style="margin-bottom: 12px;">BECK, K. et al., 2001. <em>Manifesto for agile software development</em> [viewed 30 March 2026]. Available from: <a href="https://agilemanifesto.org" style="color: var(--highlight);" target="_blank">agilemanifesto.org</a></p>
+                    <p style="margin-bottom: 12px;">DA SILVA, F.L. et al., 2023. A systematic literature review on educational recommender systems for teaching and learning. <em>Education and Information Technologies</em>, 28, pp. 3289–3328.</p>
+                    <p style="margin-bottom: 12px;">DINGSØYR, T. et al., 2012. A decade of agile methodologies: towards explaining agile software development. <em>Journal of Systems and Software</em>, 85(6), pp. 1213–1221.</p>
+                    <p style="margin-bottom: 12px;">ENGLISH UK, 2025. <em>Facts and figures: English UK 2025 student statistics report</em> [viewed 30 March 2026]. Available from: <a href="https://www.englishuk.com/facts-figures" style="color: var(--highlight);" target="_blank">englishuk.com</a></p>
+                    <p style="margin-bottom: 12px;">ICEF MONITOR, 2024. <em>Market snapshot: the international student market in Türkiye</em> [viewed 30 March 2026]. Available from: <a href="https://monitor.icef.com/2024/01/market-snapshot-the-international-student-market-in-turkiye/" style="color: var(--highlight);" target="_blank">monitor.icef.com</a></p>
+                    <p style="margin-bottom: 12px;">NIELSEN, J., 1994. <em>Usability engineering</em>. San Francisco: Morgan Kaufmann.</p>
+                    <p style="margin-bottom: 12px;">ROYCE, W.W., 1970. Managing the development of large software systems. <em>Proceedings of IEEE WESCON</em>, pp. 1–9.</p>
+                    <p style="margin-bottom: 12px;">SOMMERVILLE, I., 2016. <em>Software engineering</em>. 10th edn. Harlow: Pearson.</p>
+                    <p style="margin-bottom: 12px;">STOREY, M.A. et al., 2025. Guiding principles for mixed methods research in software engineering. <em>Empirical Software Engineering</em>, 30, p. 138.</p>
+                    <p>ZAYET, T.M.A. et al., 2023. What is needed to build a personalized recommender system for K-12 students' e-learning? <em>Education and Information Technologies</em>, 28(6), pp. 7487–7508.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+
+        const navDotsContainer = document.getElementById('navDots');
+        slides.forEach((_, index) => {
+            const dot = document.createElement('div');
+            dot.className = 'nav-dot' + (index === 0 ? ' active' : '');
+            dot.addEventListener('click', () => goToSlide(index));
+            navDotsContainer.appendChild(dot);
+        });
+
+        function goToSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            currentSlide = index;
+            slides[index].scrollIntoView({ behavior: 'smooth' });
+            updateNav();
+        }
+
+        function updateNav() {
+            document.querySelectorAll('.nav-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+            document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+                e.preventDefault();
+                goToSlide(currentSlide + 1);
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                goToSlide(currentSlide - 1);
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                goToSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                goToSlide(totalSlides - 1);
+            }
+        });
+
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.5 };
+        const slideObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const index = Array.from(slides).indexOf(entry.target);
+                    currentSlide = index;
+                    updateNav();
+                }
+            });
+        }, observerOptions);
+        slides.forEach(slide => slideObserver.observe(slide));
+
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => fadeObserver.observe(el));
+
+        function animateNumbers() {
+            document.querySelectorAll('.stat-number[data-target]').forEach(el => {
+                const target = parseInt(el.getAttribute('data-target'));
+                const duration = 2000;
+                const start = performance.now();
+                function update(currentTime) {
+                    const elapsed = currentTime - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easeOut = 1 - Math.pow(1 - progress, 3);
+                    const current = Math.floor(easeOut * target);
+                    el.textContent = target >= 1000 ? current.toLocaleString() : current;
+                    if (progress < 1) requestAnimationFrame(update);
+                }
+                requestAnimationFrame(update);
+            });
+        }
+
+        const statObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateNumbers();
+                    statObserver.disconnect();
+                }
+            });
+        }, { threshold: 0.3 });
+        const firstSlide = document.getElementById('slide-1');
+        if (firstSlide) statObserver.observe(firstSlide);
+
+        let touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            const touchEndY = e.changedTouches[0].clientY;
+            const diff = touchStartY - touchEndY;
+            if (Math.abs(diff) > 50) {
+                goToSlide(diff > 0 ? currentSlide + 1 : currentSlide - 1);
+            }
+        }, { passive: true });
+
+        let wheelTimeout;
+        document.addEventListener('wheel', (e) => {
+            clearTimeout(wheelTimeout);
+            wheelTimeout = setTimeout(() => {
+                if (e.deltaY > 30) goToSlide(currentSlide + 1);
+                else if (e.deltaY < -30) goToSlide(currentSlide - 1);
+            }, 50);
+        }, { passive: true });
+
+        updateNav();
+    </script>
+</body>
+</html>
